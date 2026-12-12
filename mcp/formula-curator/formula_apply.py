@@ -83,13 +83,30 @@ def main():
     ap.add_argument('--target', default='main')
     ap.add_argument('--filter', default='full', choices=['full', 'D'],
                     help='full=用 formulas/<id>.json（全量抽取）；D=用 formulas/<id>.d.json（D 判据筛选后）')
+    ap.add_argument('--report', default='',
+                    help='把本次结果写成 JSON 报告（覆盖写）。用于回答「replaced 到底算了什么」这类复核问题')
+    ap.add_argument('--report-append', default='',
+                    help='把本次结果追加成 JSONL（批量跑时每篇一行，便于逐篇对账）')
     a = ap.parse_args()
     a.formulas = os.path.join(a.store, 'formulas')
     a.chunks = os.path.join(a.store, 'staging', 'pdfchunks')
     # D 子集单独出目录，避免覆盖全量回填结果（单一写者约定）
     outdir_name = 'pdfchunks_fixed_D' if getattr(a, 'filter', 'full') == 'D' else 'pdfchunks_fixed'
     a.out = os.path.join(a.store, 'staging', outdir_name)
-    print(json.dumps(apply_one(a.doc_id, a), ensure_ascii=False))
+    res = apply_one(a.doc_id, a)
+    print(json.dumps(res, ensure_ascii=False))
+
+    # 落盘报告：以前 replaced 只在 stdout 里，事后无法逐篇复核（2026-12-12 的教训）
+    if a.report:
+        rp = os.path.abspath(a.report)
+        os.makedirs(os.path.dirname(rp) or '.', exist_ok=True)
+        with open(rp, 'w', encoding='utf-8') as fh:
+            json.dump(res, fh, ensure_ascii=False, indent=1)
+    if a.report_append:
+        rp = os.path.abspath(a.report_append)
+        os.makedirs(os.path.dirname(rp) or '.', exist_ok=True)
+        with open(rp, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps(res, ensure_ascii=False) + '\n')
 
 
 if __name__ == '__main__':

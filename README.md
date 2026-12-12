@@ -195,8 +195,8 @@ flowchart TD
 | 8 | `vm.max_map_count` 重启丢失 | **已补** `tools/es-sysctl.ps1`（幂等），`-Check` 实测当前 262144 已满足 |
 | 9 | 双 Agent 写者约定只在注释里 | **未解决**：跨会话拿不到进程锁，只有流程保障（权威产物单写、筛选另存、改前对 sha、改后通报） |
 | 10 | 助手 `reasoning_effort=high` + 单条回复 147 KB | 待界面改：`maxTokens` 4096 → 32768 并启用，或 `reasoning_effort` 降 `default` |
-| 11 | `formula_apply.py` 不落盘 report | **已解释**（1452 与 `$` 增量吻合，隔离复跑见 audit §2）；仍建议加 `--report` 免去每次复跑 |
-| 12 | 图/正文两条流水线的 doc_id 漂移 | 新发现：5 篇在图块里有 id、在 `pdfnorm` 里没有（PDF 算 id vs md 算 id） |
+| 11 | `formula_apply.py` 不落盘 report | **已解决**：加 `--report` / `--report-append`，隔离复跑验证（`replaced=19` 与旧版一致），已同步到 `D:\mcp`（备份 `.bak-20261213-0128`） |
+| 12 | 5 篇「只有图块、没有正文块」 | 新发现（**不是 doc_id 漂移**：两边 id 算法逐字相同，5/5 标题能复现同一 id）。真相是输入清单不一致 —— 123 个 md 只有 118 个进了 `pdfnorm` |
 
 ## 10. 源码与运行
 
