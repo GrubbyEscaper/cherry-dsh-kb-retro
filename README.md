@@ -124,10 +124,13 @@ flowchart TD
 | 正文数据集 | 115 篇 / **1633 块** | `FULL-PMF10-E` = `cad96b0108514aed9a26f3fbe73af137` |
 | 图块数据集 | 115 篇 / **796 块** | `FULL-PMF10-FIG` = `3bc481735b4942289e6c1b4a73945989` |
 | 公式 | 128 篇 / **2093 条**（D 判据） | `G:\kb_store\formulas\<doc_id>.json` |
-| LaTeX 回填 | 115 篇 / 1633 块 / **1452 处** | `G:\kb_store\staging\pdfchunks_fixed_D\` |
-| 图表 | 130 篇 / **851 图**（四要素齐全） | `G:\kb_store\derived\*.figures.md` |
+| LaTeX 回填 | 115 篇 / 1633 块；**602 个块新增公式片段，共 2939 个 `$…$` 片段** | `G:\kb_store\staging\pdfchunks_fixed_D\` |
+| 图表 | 121 篇尝试 / 115 篇有图 / **796 图**（四要素齐全） | `G:\kb_store\derived\*.figures.md` |
 | MCP 服务 | 5 个，零第三方依赖 | `D:\mcp\{ragflow-mcp,kb-pipeline,figure-curator,formula-curator,kb-curator}` |
 | 质量指标 | 块尾合规 39.7% → **98.1%**；假合并 34 → **3**；花括号不配平 **0/106**；截断 **0** | 见各流水线报告 |
+
+> 这张表在 2026-12-12 用 `tools/audit-artifacts.mjs` 从本地产物 + RAGFlow API 重算过一遍，
+> 其中「图表」与「回填」两行与原记录不符，已按复算值修正；对账明细见 [`docs/reports/audit-2026-12-12.md`](docs/reports/audit-2026-12-12.md)。
 
 双 Agent 对账（同一批文献、同一套判据、各自独立跑）：
 
@@ -175,20 +178,24 @@ flowchart TD
 
 完整版见 [`docs/04-lessons.md`](docs/04-lessons.md)。
 
-## 9. 遗留（10 项，按优先级）
+## 9. 遗留（12 项；2026-12-12 已逐项清算）
 
-| # | 事项 | 卡在哪 |
+> 清算明细见 [`docs/reports/audit-2026-12-12.md`](docs/reports/audit-2026-12-12.md)，复算脚本 `tools/audit-artifacts.mjs`。
+
+| # | 事项 | 状态 |
 |---|---|---|
-| 1 | 把 RAGFlow 两个新库接进 Cherry 知识库 | 平台策略硬拦 SQLite，需人工在界面操作 |
-| 2 | `PILOT-PMF9-E/FIG` 在上传期间从 RAGFlow 消失 | 原因未查明，已入遗留清单 |
-| 3 | 三栏版式（Science/Nature）图区推导不达标 | `FG_MULTICOL` 默认关，一开就让某篇 PRL 从 0 图变 124 图 |
-| 4 | 6 篇「0 图」未人工逐篇确认 | 已归因（4 理论书 / 1 预览版 / 1 扫描件） |
-| 5 | 3 篇无公式、99 篇未回填的差额未逐篇说明 | 只知道「找不到同名 PDF」 |
-| 6 | 公式通道 A（本地 ONNX）近乎空转 | 是否保留 1.9 GB 依赖未决策 |
-| 7 | `--tighten` / `FG_MULTICOL` 技术债 | 只有实测表，无后续方案 |
-| 8 | `vm.max_map_count` 重启丢失 | 未自动化 |
-| 9 | 双 Agent 写者约定只在注释里 | 无锁 / 无单一写入者进程 |
-| 10 | 助手「AI 能力边界说明」`reasoning_effort=high` + 单条回复 147 KB | 与 maxTokens 4096 的配置不匹配，属待修配置项 |
+| 1 | 把 RAGFlow 两个新库接进 Cherry 知识库 | **卡在宿主策略**：SQLite 可读不可写，只能界面操作；流水线侧已改好 |
+| 2 | `PILOT-PMF9-E/FIG` 从 RAGFlow 消失 | **已确认消失**（远端只剩两个 FULL 库），非本项目动作，原因不可复现 → 结案 |
+| 3 | 三栏版式（Science/Nature）图区推导 | 未解决：bleed 658→402 pt（−39%）但仍混正文；`FG_MULTICOL` 默认关是为避免另一篇 0→124 图 |
+| 4 | 6 篇「0 图」 | **已逐篇点名确认**，全部是「本来就没图」→ 结案 |
+| 5 | 无公式篇数 / 未回填差额 | **已清算**：3 个 doc_id（实为 2 篇重复文件）；未回填 16 篇 = 13 SM + 3 无公式（原写「99 篇」有误） |
+| 6 | 公式通道 A（ONNX）近乎空转 | **已量化**：13/2093 = 0.62%，且这 13 条就是全部 `display`；暂不删（缺 VLM 处理编号公式的对照） |
+| 7 | `--tighten` / `FG_MULTICOL` 技术债 | 维持默认关，实测表见 audit §3 |
+| 8 | `vm.max_map_count` 重启丢失 | **已补** `tools/es-sysctl.ps1`（幂等），`-Check` 实测当前 262144 已满足 |
+| 9 | 双 Agent 写者约定只在注释里 | **未解决**：跨会话拿不到进程锁，只有流程保障（权威产物单写、筛选另存、改前对 sha、改后通报） |
+| 10 | 助手 `reasoning_effort=high` + 单条回复 147 KB | 待界面改：`maxTokens` 4096 → 32768 并启用，或 `reasoning_effort` 降 `default` |
+| 11 | `formula_apply.py` 不落盘 report | 新发现：`replaced` 只在运行时计数，导致「1452 vs 2939」无法定论 |
+| 12 | 图/正文两条流水线的 doc_id 漂移 | 新发现：5 篇在图块里有 id、在 `pdfnorm` 里没有（PDF 算 id vs md 算 id） |
 
 ## 10. 源码与运行
 
@@ -318,14 +325,16 @@ token 权限：fine-grained 需要 `Contents: Read and write` + `Administration:
 ├── pipeline/                          ← 批处理、审计、上传器（终端里成批跑）
 ├── tools/                             ← 与项目本体无关、可单独复用的工具
 │   ├── dsh-session-extract.mjs        DSH 会话日志（zstd 多帧）→ 可读时间线
-│   └── publish-via-api.mjs            只用 api.github.com 发布（github.com 被劫持时的备路）
+│   ├── publish-via-api.mjs            只用 api.github.com 发布（github.com 被劫持时的备路）
+│   ├── audit-artifacts.mjs            只读复核：把 README 的数字从产物重算一遍
+│   └── es-sysctl.ps1                  Docker VM 的 vm.max_map_count（幂等，-Check 可只读）
 ├── docs/
 │   ├── 01-assistant-ai-boundary.md    ← 助手侧：22 轮需求孵化
 │   ├── 02-agent-ai-butler.md          ← 主实施会话 1550be71
 │   ├── 03-agent-knowledge-curator.md  ← 验收/排障会话 c901f6e4
 │   ├── 04-lessons.md                  ← 跨项目可复用结论 + 环境硬约束
 │   ├── agent/                         ← 「知识库管理员」的系统提示词与运行要求
-│   └── reports/                       ← 全量重跑报告、ragflow-mcp 流程笔记
+│   └── reports/                       ← 全量重跑报告、ragflow-mcp 流程笔记、2026-12-12 遗留清算
 ├── README.md                          ← 你正在读的总报告
 ├── LICENSE
 └── .gitignore
