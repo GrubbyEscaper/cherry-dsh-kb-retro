@@ -124,13 +124,14 @@ flowchart TD
 | 正文数据集 | 115 篇 / **1633 块** | `FULL-PMF10-E` = `cad96b0108514aed9a26f3fbe73af137` |
 | 图块数据集 | 115 篇 / **796 块** | `FULL-PMF10-FIG` = `3bc481735b4942289e6c1b4a73945989` |
 | 公式 | 128 篇 / **2093 条**（D 判据） | `G:\kb_store\formulas\<doc_id>.json` |
-| LaTeX 回填 | 115 篇 / 1633 块；**602 个块新增公式片段，共 2939 个 `$…$` 片段** | `G:\kb_store\staging\pdfchunks_fixed_D\` |
+| LaTeX 回填 | 115 篇 / 1633 块 / **1452 处 `$$…$$` 替换**（2026-12-12 隔离复跑复核） | `G:\kb_store\staging\pdfchunks_fixed_D\` |
 | 图表 | 121 篇尝试 / 115 篇有图 / **796 图**（四要素齐全） | `G:\kb_store\derived\*.figures.md` |
 | MCP 服务 | 5 个，零第三方依赖 | `D:\mcp\{ragflow-mcp,kb-pipeline,figure-curator,formula-curator,kb-curator}` |
 | 质量指标 | 块尾合规 39.7% → **98.1%**；假合并 34 → **3**；花括号不配平 **0/106**；截断 **0** | 见各流水线报告 |
 
-> 这张表在 2026-12-12 用 `tools/audit-artifacts.mjs` 从本地产物 + RAGFlow API 重算过一遍，
-> 其中「图表」与「回填」两行与原记录不符，已按复算值修正；对账明细见 [`docs/reports/audit-2026-12-12.md`](docs/reports/audit-2026-12-12.md)。
+> 这张表在 2026-12-12 用 `tools/audit-artifacts.mjs` 从本地产物 + RAGFlow API 重算过一遍：
+> **「图表」行原记录有误已修正**；**「回填」行复核为真**（1452 处 `$$…$$` 替换，隔离复跑验证）。
+> 对账明细见 [`docs/reports/audit-2026-12-12.md`](docs/reports/audit-2026-12-12.md)。
 
 双 Agent 对账（同一批文献、同一套判据、各自独立跑）：
 
@@ -194,7 +195,7 @@ flowchart TD
 | 8 | `vm.max_map_count` 重启丢失 | **已补** `tools/es-sysctl.ps1`（幂等），`-Check` 实测当前 262144 已满足 |
 | 9 | 双 Agent 写者约定只在注释里 | **未解决**：跨会话拿不到进程锁，只有流程保障（权威产物单写、筛选另存、改前对 sha、改后通报） |
 | 10 | 助手 `reasoning_effort=high` + 单条回复 147 KB | 待界面改：`maxTokens` 4096 → 32768 并启用，或 `reasoning_effort` 降 `default` |
-| 11 | `formula_apply.py` 不落盘 report | 新发现：`replaced` 只在运行时计数，导致「1452 vs 2939」无法定论 |
+| 11 | `formula_apply.py` 不落盘 report | **已解释**（1452 与 `$` 增量吻合，隔离复跑见 audit §2）；仍建议加 `--report` 免去每次复跑 |
 | 12 | 图/正文两条流水线的 doc_id 漂移 | 新发现：5 篇在图块里有 id、在 `pdfnorm` 里没有（PDF 算 id vs md 算 id） |
 
 ## 10. 源码与运行
