@@ -1,0 +1,16 @@
+# 原始会话日志与产物文件不入库（体积 + 含本机路径）
+*.jsonl.zstd
+*.stats.json
+timeline*.md
+summary-*.md
+agent-*.md
+out/
+node_modules/
+
+# 密钥类：任何情况都不提交
+*.key
+.ragflow_key
+.env
+.env.*
+*.pem
+*.pfx
