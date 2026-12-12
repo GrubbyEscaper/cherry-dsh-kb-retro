@@ -167,3 +167,33 @@ git bundle create repo.bundle --all      # 源机器
 git clone repo.bundle repo && cd repo    # 目标机器
 git remote set-url origin https://github.com/<you>/<repo>.git && git push -u origin main
 ```
+
+### H6. fine-grained token 建不了仓库（实测 403）
+
+`POST /user/repos` 用 fine-grained PAT 一定失败：
+
+```
+403 Resource not accessible by personal access token
+```
+
+原因不是勾错了权限，而是**fine-grained token 没有"创建仓库"这项能力**。两条出路：
+
+1. 先手工建一个空仓库，再用 fine-grained token 往里写（需要 `Contents: Read and write`，且 **Repository access 里要包含这个仓库**——token 建在仓库之前时默认不含）；
+2. 换 classic token 勾 `repo`，一步到位。
+
+一个容易误判的信号：`GET /repos/{owner}/{repo}` 返回的 `permissions.push=true` 是**你这个用户**在该仓库的权限，不代表 token 的授权范围。真正的判据是写请求的返回码。
+
+### H7. 空仓库上 `POST /git/blobs` 会 409
+
+```
+409 Git Repository is empty.
+```
+
+`git/blobs`、`git/trees`、`git/commits` 这套 Git Data API 在一个**没有任何提交**的仓库上不工作。引导办法：先用 Contents API 落一个文件，建出初始提交，再把后续 commit 的 `parents` 指向它。
+
+```bash
+PUT /repos/{owner}/{repo}/contents/.gitignore   # body: { message, content: base64 }
+# → 得到 initial commit sha，之后 /git/blobs 就正常了
+```
+
+本仓库的 `tools/publish-via-api.mjs` 已内置这段引导逻辑。

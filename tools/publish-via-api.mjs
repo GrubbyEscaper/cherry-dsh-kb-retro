@@ -9,6 +9,11 @@
  *
  * 依赖：Node.js >= 18（需要内置 fetch）。无第三方依赖。
  *
+ * 两个实测坑（本脚本已处理，见 --help 下的说明）：
+ *   1. fine-grained PAT 无法创建仓库（POST /user/repos → 403），只能推进已存在的仓库（--skip-create）；
+ *   2. 空仓库上 Git Data API 会返回 409 "Git Repository is empty."，
+ *      脚本会先用 Contents API 落一个文件建出初始提交，再以它为父提交全量文件。
+ *
  * 用法：
  *   node publish-via-api.mjs --name my-repo --dry-run
  *   node publish-via-api.mjs --name my-repo --token-file ./token.txt [--private] [--owner someone]
@@ -182,7 +187,9 @@ async function main() {
   //    "Git Repository is empty."，所以先用 Contents API 落一个文件建出初始提交。
   let parentSha = null;
   try {
-    await api('GET', `/repos/${owner}/${a.name}/git/refs/heads/main`);
+    const ref = await api('GET', `/repos/${owner}/${a.name}/git/refs/heads/main`);
+    parentSha = ref.object.sha;
+    console.log(`· 已有 main @ ${parentSha.slice(0, 8)}，本次作为增量提交接在后面`);
   } catch (e) {
     if (e.status === 409 || e.status === 404) {
       const seed = files.find((f) => f.path === '.gitignore') || files[0];
