@@ -8,10 +8,10 @@ import sys, os, json, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fig_pipeline as F
 
-STORE = r'G:\kb_store_dry'
-REAL = r'G:\kb_store'
-T = 'E:\\文献\\Theory\\'
-P = 'E:\\文献\\Pseudomagnetic fields赝磁场 in square lattices\\'
+STORE = r'kb_store'
+REAL = r'kb_store'
+T = 'papers\\Theory\\'
+P = 'papers\\Pseudomagnetic fields赝磁场 in square lattices\\'
 PDFS = [
     T + 'Correspondence between Winding Numbers and Skin Modes in Non-Hermitian Systems PhysRevLett.125.126402.pdf',
     T + 'Edge States and Topological Invariants of Non-Hermitian Systems PhysRevLett.121.086803.pdf',
@@ -24,7 +24,7 @@ PDFS = [
 ]
 
 # md 索引：与 figure-curator server.js 同规则（G:\Literature 递归，base → path）
-MD_DIR = r'G:\Literature'
+MD_DIR = r'src'
 mdmap = {}
 for root, _, files in os.walk(MD_DIR):
     for f in files:

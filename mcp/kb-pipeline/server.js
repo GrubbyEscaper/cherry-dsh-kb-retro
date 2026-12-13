@@ -13,10 +13,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const STORE = process.env.KB_STORE || 'G:\\kb_store';
-const PDF_DIR = process.env.KB_PDF_DIR || 'E:\\文献';
-const UV = process.env.KB_UV || 'C:\\Users\\Xu Zhiwei\\.cherrystudio\\bin\\uv.exe';
-const NODE_BIN = process.env.KB_NODE || 'D:\\Nodejs\\node.exe';
+const STORE = process.env.KB_STORE || 'kb_store';
+const PDF_DIR = process.env.KB_PDF_DIR || 'papers';
+const UV = process.env.KB_UV || 'path\\$AUTHOR\\.cherrystudio\\bin\\uv.exe';
+const NODE_BIN = process.env.KB_NODE || 'nodejs\\node.exe';
 const DIR = __dirname;
 const NORM = path.join(STORE, 'staging', 'pdfnorm');
 const CHUNKS = process.env.KB_CHUNKS_DIR || path.join(STORE, 'staging', 'pdfchunks');

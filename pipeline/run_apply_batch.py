@@ -8,7 +8,7 @@ import formula_apply as A
 DOCS = ['7d57d54c4e6ea0c6', '247d82a8e054d285', 'd472fcff81ef8068', '291e8c84e1ea2fbc',
         'f366f4aa00986d93', '6df6640064fa4e10', '871855105a7e80e2', 'd33ef65ed4a0db50']
 
-ns = argparse.Namespace(doc_id='', store=r'G:\kb_store', target='main', filter='D')
+ns = argparse.Namespace(doc_id='', store=r'kb_store', target='main', filter='D')
 ns.formulas = os.path.join(ns.store, 'formulas')
 ns.chunks = os.path.join(ns.store, 'staging', 'pdfchunks')
 ns.out = os.path.join(ns.store, 'staging', 'pdfchunks_fixed_D')

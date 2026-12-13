@@ -19,7 +19,7 @@ timeline
     12-10 21:32 : 用户放行并追问被拒原因 : 重跑成功 : 发现请求方给的 PDF 路径错误(真实在 $PAPER_LIB\Theory)
     12-10 21:36 : 图产物含"(待 VLM)"占位符 : figure_process 两次 -32001 超时 : 超时无副作用(查证)
     12-10 21:44 : 定位根因 server.js 超时15min vs 客户端~1min : stdio 直驱撞 EPERM : 改为直跑 uv 同参流水线
-    12-10 21:50 : 写 G:\kb_store 报 os error 5 : 一次性提权通过 : 3 图全成 / VLM 缓存 16→19
+    12-10 21:50 : 写 $KB_STORE 报 os error 5 : 一次性提权通过 : 3 图全成 / VLM 缓存 16→19
     12-10 22:06 : 发现 figure_state.json 从不存在 : 补建账本 + 固化 FACT/JOURNAL
     12-10 22:29 : 把问题清单回投给 1550be71(accepted)
     12-10 22:30 : 第二轮对比试点 : 跨会话 turn 再次全拒 : 测清门禁边界(工作区 read+memory 可用)
@@ -60,7 +60,7 @@ content, n = pat.subn(lambda m, r=rep: r, content, count=1)
 | `291e8c84e1ea2fbc` | 0 | 7 | 0 | 8 | 6 | ✅ |
 | `f366f4aa00986d93` | 0 | 4 | 0 | 4 | 5 | ✅ |
 
-唯一分歧 `7d57` 的根因被定位到**判据层级**：对方工作区版本把 D 判据（ops≥2 且英文实词≤8）**前置到抽取期**，`D:\mcp` 生产版只在筛选期过滤——同一判据放不同层，产出 14 条 vs 3 条。这不是 bug，是架构差异。
+唯一分歧 `7d57` 的根因被定位到**判据层级**：对方工作区版本把 D 判据（ops≥2 且英文实词≤8）**前置到抽取期**，`$PATH` 生产版只在筛选期过滤——同一判据放不同层，产出 14 条 vs 3 条。这不是 bug，是架构差异。
 
 ### 3.2 8 篇（守卫版，2026-12-11 14:48–14:52，先对 sha：`58A1121950685810` 一致）
 
@@ -107,7 +107,7 @@ det ½G0ðω; kk; r⊥¼ 0ÞV −1 ¼ 0;
 | 坑 | 现象 | 绕法 |
 |---|---|---|
 | 沙箱内 node 管道 spawn | `EPERM` | 不走 node 中间层，直接用 `uv run` 跑底层 Python |
-| 写 `G:\kb_store` | `os error 5` | 一次性 `danger-full-access` 提权重试同一条命令 |
+| 写 `$KB_STORE` | `os error 5` | 一次性 `danger-full-access` 提权重试同一条命令 |
 | `ReadAllBytes` 读 sqlite | 被 Cherry 进程占用 | 改 `FileShare.ReadWrite` 共享读（与 `server.js` 取 key 同款） |
 | `& exe args` + 重定向 | **静默空操作**（输出文件 0 字节、耗时 0） | 改 `Start-Process -Wait` + 文件重定向 |
 | 后台子进程 | 继承不到提权，读 `$PAPER_LIB` 全被拒 | 提权进程内**同进程执行** |
@@ -117,11 +117,11 @@ det ½G0ðω; kk; r⊥¼ 0ÞV −1 ¼ 0;
 
 ## 6. 一次真实的并发写冲突（跨会话）
 
-`formula` 生产产物 `G:\kb_store\formulas\7d57d54c4e6ea0c6.json` 在 00:03:02 被**另一个会话**覆盖：新文件带 `ops` / `words` 字段（`1550be71` 工作区版的 `formula_restore.py` 特征），inline 从 14 降到 3、`vlm_ok=0`（全缓存）。
+`formula` 生产产物 `$KB_STORE\formulas\7d57d54c4e6ea0c6.json` 在 00:03:02 被**另一个会话**覆盖：新文件带 `ops` / `words` 字段（`1550be71` 工作区版的 `formula_restore.py` 特征），inline 从 14 降到 3、`vlm_ok=0`（全缓存）。
 
 它的处置是标准做法，值得抄：
 
-1. 先取证（比对 mtime/长度/字段特征，读 `D:\mcp\formula-curator\formula_restore.py` 的 `JUNK_STAMP`）；
+1. 先取证（比对 mtime/长度/字段特征，读 `$MCP_DIR\formula-curator\formula_restore.py` 的 `JUNK_STAMP`）；
 2. **不打文件仗**——判定两边改动正交（对方改 Python 抽取逻辑，自己改 `server.js` 传输层），可以共存；
 3. `session_send` 通报对方，写明改了哪两个文件、备份在哪、结论是什么；
 4. 记入 `JOURNAL`，并在下一轮先对 sha 再跑（`58A1121950685810` 一致才开跑）。
@@ -130,13 +130,13 @@ det ½G0ðω; kk; r⊥¼ 0ÞV −1 ¼ 0;
 
 | 类型 | 路径 | 说明 |
 |---|---|---|
-| 代码补丁 | `D:\mcp\figure-curator\server.js` | `spawnSync`→异步 `spawn`；新增 `lastJson()` 只解析 stdout |
-| 代码补丁 | `D:\mcp\formula-curator\server.js` | 同上 + 去掉 `--offline` |
-| 代码补丁 | `D:\mcp\formula-curator\formula_apply.py` | `pat.subn` 模板替换 → lambda 替换，修 `bad escape \q` |
-| 备份 | `D:\mcp\{figure,formula}-curator\server.js.bak-20261211-0012` | 回滚点 |
-| 账本 | `G:\kb_store\figure_state.json` | 此前**从未存在**，本次补建（`processOne` 一次都没成功过） |
-| 产物 | `G:\kb_store\derived\<paper>.figures.md` | 3 图四要素（图注/正文引用/图像内容/路径）由占位符补齐 |
-| 产物 | `G:\kb_store\formulas\<doc_id>[.d].json` | 8 篇 D 集公式，含 `merged`/`dropped_low_value` |
+| 代码补丁 | `$MCP_DIR\figure-curator\server.js` | `spawnSync`→异步 `spawn`；新增 `lastJson()` 只解析 stdout |
+| 代码补丁 | `$MCP_DIR\formula-curator\server.js` | 同上 + 去掉 `--offline` |
+| 代码补丁 | `$MCP_DIR\formula-curator\formula_apply.py` | `pat.subn` 模板替换 → lambda 替换，修 `bad escape \q` |
+| 备份 | `$MCP_DIR\{figure,formula}-curator\server.js.bak-20261211-0012` | 回滚点 |
+| 账本 | `$KB_STORE\figure_state.json` | 此前**从未存在**，本次补建（`processOne` 一次都没成功过） |
+| 产物 | `$KB_STORE\derived\<paper>.figures.md` | 3 图四要素（图注/正文引用/图像内容/路径）由占位符补齐 |
+| 产物 | `$KB_STORE\formulas\<doc_id>[.d].json` | 8 篇 D 集公式，含 `merged`/`dropped_low_value` |
 | 记忆 | 该 Agent 的 `FACT.md` / `JOURNAL.jsonl` | 路径、提权规则、超时根因、并发冲突处置全部固化 |
 
 ## 8. 它做得好与不够好的地方
@@ -150,4 +150,4 @@ det ½G0ðω; kk; r⊥¼ 0ÞV −1 ¼ 0;
 **不够**：
 - 有一次把隔离验证目录 `vstore` 整棵树 dump 进上下文（自认失误）；
 - `figure_state.json` 缺失说明**此前所有 `figure_process` 都没成功过**，账本机制形同虚设，直到补建才自洽；
-- 修 `server.js` 时未先与对方确认 `D:\mcp` 是否会被对方同步覆盖，导致后续要先对 sha 才能跑（事后补救正确，事前可避免）。
+- 修 `server.js` 时未先与对方确认 `$PATH` 是否会被对方同步覆盖，导致后续要先对 sha 才能跑（事后补救正确，事前可避免）。

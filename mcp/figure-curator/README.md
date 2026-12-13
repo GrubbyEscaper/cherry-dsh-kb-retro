@@ -27,17 +27,17 @@ Agent 方案的执行端：让「知识库管理员」把文献里的**图**变�
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
-| `FIG_STORE` | `G:\kb_store` | 产物根目录 |
+| `FIG_STORE` | `$KB_STORE` | 产物根目录 |
 | `FIG_PDF_DIR` | `$PAPER_LIB` | PDF 源（只读） |
-| `FIG_MD_DIR` | `G:\Literature` | 结构化 md（只读） |
+| `FIG_MD_DIR` | `$SRC_DIR` | 结构化 md（只读） |
 | `FIG_VLM_MODEL` | `qwen3-vl-plus` | VLM 模型 |
 | `FIG_PROMPT_VER` | `v3` | 改了 prompt 就改这个版本号，缓存自动失效 |
 | `DASHSCOPE_API_KEY` | — | 不设则自动从 Cherry 本地配置读取，不写日志 |
 
-## 产物布局（对齐 `G:\kb_store\DESIGN.md`）
+## 产物布局（对齐 `$KB_STORE\DESIGN.md`）
 
 ```
-G:\kb_store\
+$KB_STORE\
 ├─ staging\figures\<sha>.png               # 渲染出来的图（含矢量图）
 ├─ cache\vlm\<sha>_<model>_<pv>.json       # VLM 结果缓存
 ├─ derived\<论文名>.figures.md             # 结构化 figure 块

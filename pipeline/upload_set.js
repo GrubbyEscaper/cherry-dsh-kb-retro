@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const STORE = 'G:\\kb_store';
+const STORE = 'kb_store';
 const LOG = path.join(process.cwd(), '_upload_log.txt');
 fs.writeFileSync(LOG, '');
 function say(...a) {

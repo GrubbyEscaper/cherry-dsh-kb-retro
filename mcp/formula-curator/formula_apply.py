@@ -79,7 +79,7 @@ def apply_one(doc_id, args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--doc-id', required=True)
-    ap.add_argument('--store', default=r'G:\kb_store')
+    ap.add_argument('--store', default=r'kb_store')
     ap.add_argument('--target', default='main')
     ap.add_argument('--filter', default='full', choices=['full', 'D'],
                     help='full=用 formulas/<id>.json（全量抽取）；D=用 formulas/<id>.d.json（D 判据筛选后）')

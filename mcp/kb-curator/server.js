@@ -20,10 +20,10 @@ const crypto = require('node:crypto');
 
 // ---------------------------------------------------------------- 配置
 
-const SOURCE_DIR = process.env.KB_SOURCE_DIR || 'G:\\Literature';
+const SOURCE_DIR = process.env.KB_SOURCE_DIR || 'src';
 const STORE_DIR = (() => {
   const want = process.env.KB_STORE_DIR;
-  const fallback = 'G:\\kb_store';
+  const fallback = 'kb_store';
   if (want && fs.existsSync(want)) return want;
   if (want) {
     process.stderr.write(`[store] ${want} 不存在，回退 ${fallback}\n`);

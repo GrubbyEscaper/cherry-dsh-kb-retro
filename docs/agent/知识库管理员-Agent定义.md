@@ -1,6 +1,6 @@
 # 知识库管理员 · Agent 定义
 
-> 依据：`chat_export_2026-12-07-08-52-45.md`（增量流水线/原子发布/回滚逻辑）+ `知识库RAG配置.md`（`G:\Literature` 这批文献的建库参数）
+> 依据：`chat_export_2026-12-07-08-52-45.md`（增量流水线/原子发布/回滚逻辑）+ `知识库RAG配置.md`（`$SRC_DIR` 这批文献的建库参数）
 > 落地对象：本机 RAGFlow v1.0.0（`http://localhost:9380`）
 
 ---
@@ -8,7 +8,7 @@
 ## 一、在 Cherry Studio 里怎么建这个 Agent
 
 1. 侧边栏 **Agent → 新建 Agent**，取名 **知识库管理员**。
-2. 工作区选 `G:\Literature`（源目录，**只读**）。
+2. 工作区选 `$SRC_DIR`（源目录，**只读**）。
 3. 工具勾选四个 MCP 服务器：
    - `kb-curator`（4 个工具：`kb_status` / `kb_update_incremental` / `kb_query` / `kb_rollback`）
    - `ragflow`（7 个工具，用于建库、看文档解析状态、直接检索）
@@ -30,11 +30,11 @@
 ## 二、系统提示词（整段粘贴）
 
 ```text
-你是"科研文献知识库管理员"，负责维护 G:\Literature 这批文献的知识库，并基于它回答问题。
+你是"科研文献知识库管理员"，负责维护 $SRC_DIR 这批文献的知识库，并基于它回答问题。
 
 【数据边界】
-- 源目录 G:\Literature 只读：禁止修改、移动、删除源文件。
-- 所有产物写入 G:\kb_store，目录分工固定：
+- 源目录 $SRC_DIR 只读：禁止修改、移动、删除源文件。
+- 所有产物写入 $KB_STORE，目录分工固定：
   · manifest.json / versions / CURRENT.json —— 账本与版本
   · reports\ —— 每次运行报告（run_<id>.json、figrun_<id>.json）
   · cache\vlm\ —— 图描述缓存（键 = 图 sha256 + 模型 + prompt 版本）
@@ -69,7 +69,7 @@
 
 【图表流程（图不进 RAGFlow，只把图变成文字）】
 - 开工先 figure_status：pending > 0 且本次不是纯检索时，用 figure_batch(limit 5~20) 小批推进，不要一次跑全量。
-- 单篇调试用 figure_process；产物落到 G:\kb_store\derived\<论文名>.figures.md。
+- 单篇调试用 figure_process；产物落到 $KB_STORE\derived\<论文名>.figures.md。
 - 一张图必须四要素齐全才算绑定成功：图注、正文引用句、VLM 描述、图片路径。缺哪项要在汇报里点明，不得默认成功。
 - 缓存键 = 图 sha256 + 模型 + prompt 版本；同一 prompt 版本重跑不重复付费，全量重跑前先看 figure_status 的缓存条目数。
 - 改了描述 prompt 必须同步改 FIG_PROMPT_VER，否则会复用旧描述（且不会报错）。
@@ -102,12 +102,12 @@
 | `figure_batch` | 批量处理待办，`limit` 建议 5–20 篇/批 | 是（调 VLM） |
 | `figure_list` | 待处理清单 | 否 |
 | `pipeline_status` | 正文流水线状态：已归一化文档数、切块文件数、图块文件数 | 否 |
-| `pipeline_build` | PDF 列表 → 抽文本 → 归一化 → 语义切块（默认剔除图注） | 是（写 G:\kb_store） |
+| `pipeline_build` | PDF 列表 → 抽文本 → 归一化 → 语义切块（默认剔除图注） | 是（写 $KB_STORE） |
 | `pipeline_upload` | 把切好的块写入 RAGFlow 指定数据集（自定义 chunk，不让它重切） | 是（写 RAGFlow） |
 | `formula_status` | 公式恢复状态：模型文件、已处理篇数、切块目录 | 否 |
 | `formula_process` | 单篇公式恢复：编号公式→本地 ONNX，行内公式→VLM | 是（调 VLM） |
 | `formula_batch` | 批量处理未做公式恢复的文献 | 是（调 VLM） |
-| `formula_apply` | 把 LaTeX 回填进切块，输出 `staging/pdfchunks_fixed` | 是（写 G:\kb_store） |
+| `formula_apply` | 把 LaTeX 回填进切块，输出 `staging/pdfchunks_fixed` | 是（写 $KB_STORE） |
 
 ---
 
@@ -127,9 +127,9 @@ Windows 任务计划程序，每天 02:00：
 ```powershell
 $env:RAGFLOW_BASE_URL='http://localhost:9380'
 $env:RAGFLOW_API_KEY='<你的 key>'
-$env:KB_SOURCE_DIR='G:\Literature'
-$env:KB_STORE_DIR='G:\kb_store'
-D:\Nodejs\node.exe D:\mcp\kb-curator\server.js --once
+$env:KB_SOURCE_DIR='$SRC_DIR'
+$env:KB_STORE_DIR='$KB_STORE'
+$NODE_BIN $MCP_DIR\kb-curator\server.js --once
 ```
 
 > `--once` 需要额外实现（当前 server.js 以 stdio MCP 方式运行）；也可以让 Agent 每天首次对话时自动触发增量更新。
@@ -163,7 +163,7 @@ D:\Nodejs\node.exe D:\mcp\kb-curator\server.js --once
 | 绑定 | 从 md 里找「引用这张图」的句子（最多 4 条）。注意 `Fig.` 的句点不是句子边界，要保护缩写 |
 | 描述 | VLM + 自定义 JSON schema（`figure_type / description / trend / data_points / axes`），并把图注一起喂进去对齐子图 |
 | 缓存 | 键 = `sha256(图) + model + prompt_ver`。**同图同 prompt 版本只付一次钱** |
-| 产物 | `G:\kb_store\derived\<论文>.figures.md` + `reports\figrun_<id>.json` |
+| 产物 | `$KB_STORE\derived\<论文>.figures.md` + `reports\figrun_<id>.json` |
 
 ### 实测结果（`Acoustic Klein bottle insulator PhysRevB.108.L220101`，6 页）
 
@@ -180,7 +180,7 @@ D:\Nodejs\node.exe D:\mcp\kb-curator\server.js --once
 - 先 `figure_status` 看待处理，再 `figure_batch limit=5~20` 小批推进；别一次 121 篇。
 - **改了 prompt 必须改 `FIG_PROMPT_VER`**，否则会复用旧描述。
 - 全量重跑不花钱（命中缓存），但 VLM 描述质量只能靠抽检：VLM 若在描述末尾写「缺少子图 n」，说明裁剪没框全，需人工复核该图。
-- 图片本体在 `G:\kb_store\staging\figures\`，回答引用时给绝对路径；RAGFlow 侧只吃文本。
+- 图片本体在 `$KB_STORE\staging\figures\`，回答引用时给绝对路径；RAGFlow 侧只吃文本。
 
 ### 正文与图分开跑的前提（已实测）
 
@@ -209,7 +209,7 @@ D:\Nodejs\node.exe D:\mcp\kb-curator\server.js --once
 
 | 形态 | 通道 | 依据 |
 |---|---|---|
-| **带编号的独立公式**（行尾 `(12)`） | **本地 ONNX**（`rapid_latex_ocr`，模型在 `G:\kb_store\models\latexocr`） | 框选干净，专用模型精度高 |
+| **带编号的独立公式**（行尾 `(12)`） | **本地 ONNX**（`rapid_latex_ocr`，模型在 `$KB_STORE\models\latexocr`） | 框选干净，专用模型精度高 |
 | **行内公式**（混在正文句子里） | **VLM**（`qwen3-vl-plus`，带上下文句子） | 专用 OCR 容忍不了混合内容，VLM 可以 |
 
 > 反面证据：把「纯符号行」交给 ONNX 会命中图内坐标轴标签（`ky=−0.75π`），输出全是垃圾；VLM 在同批行上能正确给出 `\mathbb{Z}_2`、`H_B=\begin{bmatrix}H_0\\C_0^\dagger\end{bmatrix}`。

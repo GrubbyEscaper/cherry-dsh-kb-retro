@@ -376,7 +376,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pdf', required=True)
     ap.add_argument('--md', default='')
-    ap.add_argument('--out', default=r'G:\kb_store')
+    ap.add_argument('--out', default=r'kb_store')
     ap.add_argument('--vlm', action='store_true')
     ap.add_argument('--model', default='qwen3-vl-plus')
     ap.add_argument('--prompt-ver', default='v1')

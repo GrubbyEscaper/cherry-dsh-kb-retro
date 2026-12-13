@@ -5,8 +5,8 @@ import sys, os, json, io, contextlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fig_extract_images as M
 
-T = 'E:\\文献\\Theory\\'
-P = 'E:\\文献\\Pseudomagnetic fields赝磁场 in square lattices\\'
+T = 'papers\\Theory\\'
+P = 'papers\\Pseudomagnetic fields赝磁场 in square lattices\\'
 PDFS = [
     T + 'Correspondence between Winding Numbers and Skin Modes in Non-Hermitian Systems PhysRevLett.125.126402.pdf',
     T + 'Edge States and Topological Invariants of Non-Hermitian Systems PhysRevLett.121.086803.pdf',
@@ -23,7 +23,7 @@ for pdf in PDFS:
     if not os.path.exists(pdf):
         rows.append({'pdf': pdf, 'error': 'NOT_FOUND'})
         continue
-    sys.argv = ['fig_extract_images.py', pdf, '--out', r'G:\kb_store']
+    sys.argv = ['fig_extract_images.py', pdf, '--out', r'kb_store']
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):

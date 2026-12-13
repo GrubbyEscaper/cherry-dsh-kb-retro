@@ -13,9 +13,9 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const HERE = __dirname;
-const STORE = process.env.FIG_STORE || 'G:\\kb_store';
+const STORE = process.env.FIG_STORE || 'kb_store';
 const PY = process.env.PY_EXE ||
-  'G:\\kb_store\\.uv-cache\\archive-v0\\RAk0f_SaXb8Pw8zk\\Scripts\\python.exe';
+  'kb_store\\.uv-cache\\archive-v0\\RAk0f_SaXb8Pw8zk\\Scripts\\python.exe';
 
 function arg(name, def) {
   const i = process.argv.indexOf('--' + name);
@@ -26,8 +26,8 @@ function arg(name, def) {
 function loadKey() {
   if (process.env.DASHSCOPE_API_KEY) return process.env.DASHSCOPE_API_KEY;
   const files = [
-    'G:\\CherryStudio AppData\\Data\\cherrystudio.sqlite',
-    'G:\\CherryStudio AppData\\Data\\cherrystudio.sqlite-wal',
+    'path\\Data\\cherrystudio.sqlite',
+    'path\\Data\\cherrystudio.sqlite-wal',
   ].filter((f) => fs.existsSync(f));
   let buf = Buffer.alloc(0);
   for (const f of files) {

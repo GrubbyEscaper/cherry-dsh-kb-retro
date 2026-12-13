@@ -42,7 +42,7 @@ agent 负责拆任务、实现、跑、自测，发现问题后**自己推翻自
 | 主体 | 身份 | 存储位置 | 干了什么 |
 |---|---|---|---|
 | **助手**「AI 能力边界说明」 | Cherry Studio 助手（无工具、单轮问答） | `cherrystudio.sqlite` → `assistant` 表 | 需求孵化：把「不想用 OCR 做知识库」逼成工程规格（增量、去重、版本化、Skill 封装） |
-| **Agent**「AI管家」 | DSH Agent `280bb01b…`，会话 `1550be71…` | `.dsh/sessions/…` + `G:\kb_store` | 主实施：部署 RAGFlow、写 6 条流水线、封 5 个 MCP、全量跑通 |
+| **Agent**「AI管家」 | DSH Agent `280bb01b…`，会话 `1550be71…` | `.dsh/sessions/…` + `$KB_STORE` | 主实施：部署 RAGFlow、写 6 条流水线、封 5 个 MCP、全量跑通 |
 | **Agent**「知识库管理员」 | DSH Agent `0c7ecbb2…`，会话 `c901f6e4…` | 同上 | 验收与排障：被投递任务做能力自查，定位并修掉 3 个真实缺陷，与主会话做 5 篇 / 8 篇逐字对账 |
 
 链路关系：
@@ -53,8 +53,8 @@ flowchart LR
     B -->|"session_send 投递<br/>能力自查 + 试点"| C["Agent：知识库管理员<br/>会话 c901f6e4<br/>10 回合"]
     C -->|"拒绝原文 / 缺陷根因 / 实测数字"| B
     B --> D["RAGFlow v1.0.0<br/>Docker 6 容器"]
-    B --> E["5 个 MCP 服务<br/>D:\mcp\*"]
-    B --> F["流水线产物<br/>G:\kb_store"]
+    B --> E["5 个 MCP 服务<br/>$MCP_DIR\*"]
+    B --> F["流水线产物<br/>$KB_STORE"]
     C --> E
 ```
 
@@ -64,7 +64,7 @@ flowchart LR
 flowchart TD
     subgraph SRC["源：131 篇 PDF"]
         P1["$PAPER_LIB (232 篇)"]
-        P2["G:\Literature（只读工作区）"]
+        P2["$SRC_DIR（只读工作区）"]
     end
 
     subgraph PIPE["自建流水线（Python + Node，零第三方框架）"]
@@ -107,7 +107,7 @@ flowchart TD
 | 12-01 22:50 | 想给 Cherry 的 dsh 装插件 | **否决**：插件清单硬编码在 `app.asar`（52 个 entry），无用户侧配置项；改为装进用户自己的 `.dsh`（`dshmarket 1.85.1`） |
 | 12-03 23:40 | 本机 Docker 有没有 RAGFlow | 从零部署 v1.0.0（Go），6 容器 healthy |
 | 12-05 16:17 | 用 MCP 封装 RAGFlow | `ragflow-mcp`，7 个工具，按真实 MCP 协议端到端验证 |
-| 12-07 16:58 | 建「知识库管理员」Agent + 两个库 | 两库建成，但 `G:\Literature` 当时是空目录 |
+| 12-07 16:58 | 建「知识库管理员」Agent + 两个库 | 两库建成，但 `$SRC_DIR` 当时是空目录 |
 | 12-07 19:26 | 「图片/公式没提取出来」 | **拆成两半**：上传是误报（库里已有 107 篇/4542 块）；图片公式确实缺（源 md 0/123 有 `![]()`、0/123 有 `\frac`） |
 | 12-07 20:25 | 绑 `qwen3-vl-plus` 开视觉增强 | **失败**：33.6 s → 33.7 s，image 切片零变化 ⇒ 视觉增强不在内置解析路径上 |
 | 12-07 21:19 | 架构转向 | 放弃 RAGFlow 抽图，自建 `fig_pipeline.py`（PyMuPDF + 自调 VLM），封 `figure-curator` |
@@ -123,10 +123,10 @@ flowchart TD
 |---|---|---|
 | 正文数据集 | 115 篇 / **1633 块** | `FULL-PMF10-E` = `cad96b0108514aed9a26f3fbe73af137` |
 | 图块数据集 | 115 篇 / **796 块** | `FULL-PMF10-FIG` = `3bc481735b4942289e6c1b4a73945989` |
-| 公式 | 128 篇 / **2093 条**（D 判据） | `G:\kb_store\formulas\<doc_id>.json` |
-| LaTeX 回填 | 115 篇 / 1633 块 / **1452 处 `$$…$$` 替换**（2026-12-12 隔离复跑复核） | `G:\kb_store\staging\pdfchunks_fixed_D\` |
-| 图表 | 121 篇尝试 / 115 篇有图 / **796 图**（四要素齐全） | `G:\kb_store\derived\*.figures.md` |
-| MCP 服务 | 5 个，零第三方依赖 | `D:\mcp\{ragflow-mcp,kb-pipeline,figure-curator,formula-curator,kb-curator}` |
+| 公式 | 128 篇 / **2093 条**（D 判据） | `$KB_STORE\formulas\<doc_id>.json` |
+| LaTeX 回填 | 115 篇 / 1633 块 / **1452 处 `$$…$$` 替换**（2026-12-12 隔离复跑复核） | `$KB_STORE\staging\pdfchunks_fixed_D\` |
+| 图表 | 121 篇尝试 / 115 篇有图 / **796 图**（四要素齐全） | `$KB_STORE\derived\*.figures.md` |
+| MCP 服务 | 5 个，零第三方依赖 | `$MCP_DIR\{ragflow-mcp,kb-pipeline,figure-curator,formula-curator,kb-curator}` |
 | 质量指标 | 块尾合规 39.7% → **98.1%**；假合并 34 → **3**；花括号不配平 **0/106**；截断 **0** | 见各流水线报告 |
 
 > 这张表在 2026-12-12 用 `tools/audit-artifacts.mjs` 从本地产物 + RAGFlow API 重算过一遍：
@@ -195,7 +195,7 @@ flowchart TD
 | 8 | `vm.max_map_count` 重启丢失 | **已补** `tools/es-sysctl.ps1`（幂等），`-Check` 实测当前 262144 已满足 |
 | 9 | 双 Agent 写者约定只在注释里 | **未解决**：跨会话拿不到进程锁，只有流程保障（权威产物单写、筛选另存、改前对 sha、改后通报） |
 | 10 | 助手 `reasoning_effort=high` + 单条回复 147 KB | 待界面改：`maxTokens` 4096 → 32768 并启用，或 `reasoning_effort` 降 `default` |
-| 11 | `formula_apply.py` 不落盘 report | **已解决**：加 `--report` / `--report-append`，隔离复跑验证（`replaced=19` 与旧版一致），已同步到 `D:\mcp`（备份 `.bak-20261213-0128`） |
+| 11 | `formula_apply.py` 不落盘 report | **已解决**：加 `--report` / `--report-append`，隔离复跑验证（`replaced=19` 与旧版一致），已同步到 `$PATH`（备份 `.bak-20261213-0128`） |
 | 12 | 5 篇「只有图块、没有正文块」 | 新发现（**不是 doc_id 漂移**：两边 id 算法逐字相同，5/5 标题能复现同一 id）。真相是输入清单不一致 —— 123 个 md 只有 118 个进了 `pdfnorm` |
 
 ## 10. 源码与运行
@@ -327,6 +327,7 @@ token 权限：fine-grained 需要 `Contents: Read and write` + `Administration:
 ├── tools/                             ← 与项目本体无关、可单独复用的工具
 │   ├── dsh-session-extract.mjs        DSH 会话日志（zstd 多帧）→ 可读时间线
 │   ├── publish-via-api.mjs            只用 api.github.com 发布（github.com 被劫持时的备路）
+│   ├── scrub-paths.mjs                发布前把路径/真名/邮箱换成占位符（--check / --write）
 │   ├── audit-artifacts.mjs            只读复核：把 README 的数字从产物重算一遍
 │   └── es-sysctl.ps1                  Docker VM 的 vm.max_map_count（幂等，-Check 可只读）
 ├── docs/
@@ -343,15 +344,28 @@ token 权限：fine-grained 需要 `Contents: Read and write` + `Administration:
 
 ## 13. 脱敏说明
 
-发布版做了统一替换，不影响结论：
+发布版做了统一替换，不影响结论。替换是**用脚本做的、可复现**：
+
+```bash
+node tools/scrub-paths.mjs --dir . --check   # 应为 0 命中；非 0 时 exit 1
+node tools/scrub-paths.mjs --dir . --write   # 实际改写
+```
 
 | 类别 | 处理 |
 |---|---|
-| 本机用户名目录 | → `%USERPROFILE%` |
+| 用户目录 | → `%USERPROFILE%` |
 | Cherry 数据目录 | → `$CHERRY_DATA` |
-| 论文库真实路径 | → `$PAPER_LIB` |
-| 工作目录（`G:\kb_store`、`D:\mcp`、`D:\ragflow`、`G:\Literature`） | **保留原样**，方便按图索骥；不含个人信息 |
+| 工作目录：`kb_store` / `mcp` / `ragflow` / 论文源 / 论文库 | → `$KB_STORE` / `$MCP_DIR` / `$RAGFLOW_DIR` / `$SRC_DIR` / `$PAPER_LIB` |
+| 可执行文件（node / uv） | → `$NODE_BIN` / `$UV_BIN` |
+| 真名、邮箱 | → `$AUTHOR` / `$EMAIL`（LICENSE 用 GitHub 账号署名） |
 | API key / 口令 / 私人对话 | 一律不收录；只保留「key 存于某文件、长度 51」这类元信息 |
+
+两类文件两套策略，别混：
+
+- **文档**：宽松替换成上面的占位符，读起来语义清楚；
+- **代码**：**只替换被引号包住的路径字面量**，改成相对路径（如 `r'kb_store'`、`'mcp/...'`）。
+  对代码不能用宽松兜底正则——实测把 `/\[doc:\s*(.+?)\s*\|/` 里的 `c:\s*(` 当成盘符路径，正则被改坏过一次。
+  因此源码里的默认路径只是占位，实际运行请用 `--store` / `--out` 等参数或环境变量覆盖。
 
 原始会话日志（44.8 MB 压缩 / 98.5 MB 解压）与产物文件**不入库**，需要时用第 11 节的工具从本地还原。
 

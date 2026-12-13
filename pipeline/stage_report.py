@@ -7,7 +7,7 @@
 import glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STORE = r'G:\kb_store'
+STORE = r'kb_store'
 OUT = os.path.join(HERE, 'stage_report.json')
 
 

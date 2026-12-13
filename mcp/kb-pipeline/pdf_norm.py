@@ -121,7 +121,7 @@ def to_markdown(lines, title):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('pdfs', nargs='+')
-    ap.add_argument('--out', default=r'G:\kb_store\staging\pdfnorm')
+    ap.add_argument('--out', default=r'kb_store\staging\pdfnorm')
     ap.add_argument('--target', default='main')
     a = ap.parse_args()
     for s in (sys.stdout, sys.stderr):

@@ -40,7 +40,7 @@ def corpus(store, scan_csv):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--store', default=r'G:\kb_store')
+    ap.add_argument('--store', default=r'kb_store')
     ap.add_argument('--scan', default=os.path.join(HERE, 'scope_scan.csv'))
     ap.add_argument('--model', default='qwen3-vl-plus')
     ap.add_argument('--shard', type=int, default=0)

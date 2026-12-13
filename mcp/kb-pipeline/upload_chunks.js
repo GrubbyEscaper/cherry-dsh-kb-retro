@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const BASE = process.env.RAGFLOW_BASE_URL || 'http://localhost:9380';
 const KEY = process.env.RAGFLOW_API_KEY || '';
-const STORE = 'G:\\kb_store';
+const STORE = 'kb_store';
 const TARGET = (process.argv.find((a) => a.startsWith('--target=')) || '--target=main').split('=')[1];
 const PDFNORM = path.join(STORE, 'staging', 'pdfnorm', TARGET);
 const CHUNKS = path.join(process.env.KB_CHUNKS_DIR || path.join(STORE, 'staging', 'pdfchunks'), TARGET);

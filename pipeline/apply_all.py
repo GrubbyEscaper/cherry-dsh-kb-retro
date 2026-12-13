@@ -16,7 +16,7 @@ class A:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--store', default=r'G:\kb_store')
+    ap.add_argument('--store', default=r'kb_store')
     ap.add_argument('--target', default='main')
     a = ap.parse_args()
 

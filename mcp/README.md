@@ -4,7 +4,7 @@
 「设置 → MCP」里按 stdio 方式注册即可：
 
 ```jsonc
-{ "command": "node", "args": ["D:\\mcp\\figure-curator\\server.js"],
+{ "command": "node", "args": ["$MCP_DIR\\figure-curator\\server.js"],
   "env": { "KB_STORE": "…", "FIG_PDF_DIR": "…", "RAGFLOW_API_KEY": "…" } }
 ```
 

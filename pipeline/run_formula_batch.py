@@ -9,8 +9,8 @@ import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import formula_restore as F
 
-T = 'E:\\文献\\Theory\\'
-P = 'E:\\文献\\Pseudomagnetic fields赝磁场 in square lattices\\'
+T = 'papers\\Theory\\'
+P = 'papers\\Pseudomagnetic fields赝磁场 in square lattices\\'
 PDFS = [
     T + 'Correspondence between Winding Numbers and Skin Modes in Non-Hermitian Systems PhysRevLett.125.126402.pdf',
     T + 'Edge States and Topological Invariants of Non-Hermitian Systems PhysRevLett.121.086803.pdf',
@@ -22,7 +22,7 @@ PDFS = [
     P + 'Strain-Induced Gauge Field and Landau Levels in Acoustic Structures PhysRevLett.118.194301.pdf',
 ]
 
-STORE = r'G:\kb_store'
+STORE = r'kb_store'
 rows = []
 for pdf in PDFS:
     sys.argv = ['formula_restore.py', pdf, '--out', STORE,

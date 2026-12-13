@@ -294,9 +294,9 @@ def boundary_ok(chunk):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--norm', default=r'G:\kb_store\staging\norm')
-    ap.add_argument('--out', default=r'G:\kb_store\staging\chunks')
-    ap.add_argument('--report', default=r'G:\kb_store\reports')
+    ap.add_argument('--norm', default=r'kb_store\staging\norm')
+    ap.add_argument('--out', default=r'kb_store\staging\chunks')
+    ap.add_argument('--report', default=r'kb_store\reports')
     ap.add_argument('--budget-main', type=int, default=1024)
     ap.add_argument('--budget-sm', type=int, default=1792)
     ap.add_argument('--overlap-main', type=int, default=25)

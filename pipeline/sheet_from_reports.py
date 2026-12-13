@@ -17,7 +17,7 @@ def _hook(t, e, tb):
 
 sys.excepthook = _hook
 
-STORE = sys.argv[1] if len(sys.argv) > 1 else r'G:\kb_store_dry'
+STORE = sys.argv[1] if len(sys.argv) > 1 else r'kb_store'
 OUT = (sys.argv[2] if len(sys.argv) > 2 else
        r'$CHERRY_DATA\Data\Agents\system\2026-12-01\1550be71-f268-4e89-a3dd-8e5c6a81cf20\fig_sheet_new.png')
 COLS = 4

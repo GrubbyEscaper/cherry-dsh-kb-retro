@@ -11,7 +11,7 @@
 Cherry Studio Agent
       │  MCP (stdio, JSON-RPC 2.0, 换行分隔)
       ▼
-ragflow-mcp  server.js                D:\mcp\ragflow-mcp\server.js
+ragflow-mcp  server.js                $MCP_DIR\ragflow-mcp\server.js
       │  HTTP + Authorization: Bearer <API key>
       ▼
 RAGFlow Go v1.0.0  http://localhost:9380/api/v1/*
@@ -32,14 +32,14 @@ HTTPS 控制台：`https://localhost/`（443，自签证书）
 
 | 项 | 值 |
 |---|---|
-| MCP 服务器文件 | `D:\mcp\ragflow-mcp\server.js` |
-| 启动命令 | `D:\Nodejs\node.exe D:\mcp\ragflow-mcp\server.js` |
+| MCP 服务器文件 | `$MCP_DIR\ragflow-mcp\server.js` |
+| 启动命令 | `$NODE_BIN $MCP_DIR\ragflow-mcp\server.js` |
 | 环境变量 | `RAGFLOW_BASE_URL=http://localhost:9380`<br>`RAGFLOW_API_KEY=ragflow-z8fN…NkFRA` |
 | Cherry 里的注册名 | `ragflow`（Settings → MCP 可查看/停用） |
 | RAGFlow 账号 | `<admin 账号>` / `<自设口令>`（本机自建） |
 | API Key 名称 | `cherry-mcp`（RAGFlow 设置页 → API Keys 可随时吊销重发） |
-| 自检命令 | `node D:\mcp\ragflow-mcp\server.js --selftest` |
-| 列工具命令 | `node D:\mcp\ragflow-mcp\server.js --list-tools` |
+| 自检命令 | `node $MCP_DIR\ragflow-mcp\server.js --selftest` |
+| 列工具命令 | `node $MCP_DIR\ragflow-mcp\server.js --list-tools` |
 
 > ⚠️ API Key 目前以明文存在 Cherry 的 MCP 配置里——这是 MCP stdio 的常规做法，但别把这份配置分享出去；泄露了就在 RAGFlow 里删掉这把 key 重新生成。
 
@@ -75,7 +75,7 @@ HTTPS 控制台：`https://localhost/`（443，自签证书）
 
 ```
 1. ragflow_list_datasets                     → 拿到 dataset_id
-2. ragflow_upload_document  {dataset_id, file_path: "C:\\docs\\规范.pdf"}
+2. ragflow_upload_document  {dataset_id, file_path: "$PATH"}
 3. ragflow_list_documents   {dataset_id}      → 轮询 status 直到 parsed
 4. ragflow_retrieval        {question, dataset_ids:[id]}
 5. Agent 用返回的 chunks 组织答案（带 doc/chunk 来源）
@@ -98,11 +98,11 @@ HTTPS 控制台：`https://localhost/`（443，自签证书）
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| 工具调用报 `fetch failed` | RAGFlow 没起来 | 启动 Docker Desktop → `cd D:\ragflow\docker && docker-compose -f docker-compose.yml up -d` |
+| 工具调用报 `fetch failed` | RAGFlow 没起来 | 启动 Docker Desktop → `cd $RAGFLOW_DIR\docker && docker-compose -f docker-compose.yml up -d` |
 | `401 Missing Authorization header` | API Key 错了/被删 | RAGFlow → API Keys 重新生成，更新 Cherry 里该 MCP 的 `RAGFLOW_API_KEY` |
 | 检索结果永远空 | 没配 embedding 模型 / 文档没解析 | 配模型；`ragflow_parse_documents` 后确认 status=`parsed` |
 | ES 容器反复重启 | `vm.max_map_count` 掉了（Docker/WSL 重启后失效） | `docker run --rm --privileged --pid=host alpine:3.20 nsenter -t 1 -m -u -n -i -p sysctl -w vm.max_map_count=262144` |
-| 网页打不开但 API 通 | 只有 80/443 被占 | 改 `D:\ragflow\docker\.env` 里的 `SVR_WEB_HTTP_PORT` |
+| 网页打不开但 API 通 | 只有 80/443 被占 | 改 `$RAGFLOW_DIR\docker\.env` 里的 `SVR_WEB_HTTP_PORT` |
 
 ---
 

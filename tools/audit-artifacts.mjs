@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const KB = process.argv[2] || 'G:\\kb_store';
+const KB = process.argv[2] || 'kb_store';
 const OUT = process.argv[3] || 'audit.json';
 const p = (...x) => path.join(KB, ...x);
 const ls = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []);

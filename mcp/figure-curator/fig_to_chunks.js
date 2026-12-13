@@ -16,7 +16,7 @@ const arg = (k, d) => {
   const i = process.argv.indexOf('--' + k);
   return i >= 0 ? process.argv[i + 1] : d;
 };
-const STORE = arg('store', 'G:\\kb_store');
+const STORE = arg('store', 'kb_store');
 const TARGET = arg('target', 'main');
 const ONLY = (arg('docs', '') || '').split(',').map((s) => s.trim()).filter(Boolean);
 const DERIVED = path.join(STORE, 'derived');

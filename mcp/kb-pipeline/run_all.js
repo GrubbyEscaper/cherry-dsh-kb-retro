@@ -6,7 +6,7 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
-const BIN = 'D:\\mcp\\kb-pipeline\\batch_upload.js';
+const BIN = 'mcp\\kb-pipeline\\batch_upload.js';
 const DS = process.env.UPLOAD_DS || '拓扑声子晶体·正文论文v2';
 const log = (...a) => { console.log(`[${new Date().toISOString()}]`, ...a); };
 

@@ -30,7 +30,7 @@ for s in (sys.stdout, sys.stderr):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('pdf')
-    ap.add_argument('--out', default=r'G:\kb_store')
+    ap.add_argument('--out', default=r'kb_store')
     ap.add_argument('--min-px', type=int, default=200, help='短边像素下限')
     ap.add_argument('--min-area', type=float, default=0.02, help='占页面面积下限')
     a = ap.parse_args()

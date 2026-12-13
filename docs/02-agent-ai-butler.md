@@ -34,7 +34,7 @@ flowchart LR
 
 - `ragflow-mcp`：零依赖 stdio MCP，7 个工具，按真实 MCP 协议（`initialize` → `tools/list` → `tools/call`）端到端验证；
 - 建「知识库管理员」Agent + 两个库（正文 chunk 1024 / overlap 25%，SM chunk 1792 / 20%），并写《知识库管理员-Agent定义.md》；
-- **一个关键误会**：`G:\Literature` 当时是空目录（0 文件），所以「文档都传上去了」这件事一开始不成立。
+- **一个关键误会**：`$SRC_DIR` 当时是空目录（0 文件），所以「文档都传上去了」这件事一开始不成立。
 
 ### 阶段三：撞墙与转向（12-07）
 
@@ -107,10 +107,10 @@ flowchart LR
 
 | 类别 | 内容 |
 |---|---|
-| MCP（`D:\mcp\*`） | `ragflow-mcp`（7 工具）、`kb-pipeline`（status/build/upload）、`figure-curator`（status/process/batch/list）、`formula-curator`（status/process/batch/apply）、`kb-curator`（status/update_incremental/query/rollback） |
+| MCP（`$MCP_DIR\*`） | `ragflow-mcp`（7 工具）、`kb-pipeline`（status/build/upload）、`figure-curator`（status/process/batch/list）、`formula-curator`（status/process/batch/apply）、`kb-curator`（status/update_incremental/query/rollback） |
 | 流水线脚本 | `fig_geom.py`（几何单一来源）、`fig_pipeline.py`、`fig_to_chunks.js`、`pdf_text.py`、`pdf_norm.py`、`chunker.py`、`formula_restore.py`、`formula_apply.py`、`upload_set.js`、`audit.py`、`stage_report.py` 等（清理后 118 文件 / 4.30 MB） |
-| 数据（`G:\kb_store`） | `manifest.json`、`CURRENT.json`、`versions/`、`derived/*.figures.md`、`staging/{pdfnorm,pdfchunks,pdfchunks_fixed,pdfchunks_fixed_D,figchunks,figures,figlabels,formula_imgs}/`、`formulas/<doc_id>[.d].json`、`cache/{vlm,formula}/`、`models/latexocr/`、`DESIGN.md` |
-| RAGFlow | `D:\ragflow\docker`，UI `http://localhost:8088/`，API `:9380`；终态库 `FULL-PMF10-E` / `FULL-PMF10-FIG` |
+| 数据（`$KB_STORE`） | `manifest.json`、`CURRENT.json`、`versions/`、`derived/*.figures.md`、`staging/{pdfnorm,pdfchunks,pdfchunks_fixed,pdfchunks_fixed_D,figchunks,figures,figlabels,formula_imgs}/`、`formulas/<doc_id>[.d].json`、`cache/{vlm,formula}/`、`models/latexocr/`、`DESIGN.md` |
+| RAGFlow | `$RAGFLOW_DIR\docker`，UI `http://localhost:8088/`，API `:9380`；终态库 `FULL-PMF10-E` / `FULL-PMF10-FIG` |
 | 文档 | 《知识库管理员-Agent定义.md》、《知识库管理员-运行要求.md》（6 条口语要求 → 13 条可验收指标）、《全量重跑报告.md》 |
 
 ## 6. 未完成（10 项，重点 4 项）

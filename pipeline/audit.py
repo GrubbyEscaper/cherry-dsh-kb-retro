@@ -12,9 +12,9 @@
 import glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STORE = r'G:\kb_store'
+STORE = r'kb_store'
 PDF_DIR = r'$PAPER_LIB'
-MD_DIR = r'G:\Literature'
+MD_DIR = r'src'
 
 
 def idx(root, ext):

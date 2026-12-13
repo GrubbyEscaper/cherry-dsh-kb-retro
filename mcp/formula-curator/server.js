@@ -13,9 +13,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const STORE = process.env.FIG_STORE || 'G:\\kb_store';
-const PDF_DIR = process.env.FIG_PDF_DIR || 'E:\\文献';
-const UV = process.env.FIG_UV || 'C:\\Users\\Xu Zhiwei\\.cherrystudio\\bin\\uv.exe';
+const STORE = process.env.FIG_STORE || 'kb_store';
+const PDF_DIR = process.env.FIG_PDF_DIR || 'papers';
+const UV = process.env.FIG_UV || 'path\\$AUTHOR\\.cherrystudio\\bin\\uv.exe';
 const MODEL_DIR = process.env.FIG_LATEX_MODEL_DIR || path.join(STORE, 'models', 'latexocr');
 const VLM = process.env.FIG_VLM_MODEL || 'qwen3-vl-plus';
 const DIR = __dirname;
@@ -28,8 +28,8 @@ const log = (...a) => process.stderr.write(a.join(' ') + '\n');
 /** 从 Cherry 本地配置读百炼 key（不落日志、不进配置） */
 function loadKey() {
   if (process.env.DASHSCOPE_API_KEY) return process.env.DASHSCOPE_API_KEY;
-  const files = ['G:\\CherryStudio AppData\\Data\\cherrystudio.sqlite',
-                 'G:\\CherryStudio AppData\\Data\\cherrystudio.sqlite-wal'].filter((f) => fs.existsSync(f));
+  const files = ['path\\Data\\cherrystudio.sqlite',
+                 'path\\Data\\cherrystudio.sqlite-wal'].filter((f) => fs.existsSync(f));
   let buf = Buffer.alloc(0);
   for (const f of files) {
     try {

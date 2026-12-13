@@ -45,9 +45,9 @@ def pending(store, pdf_dir, md_dir):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--store', default=r'G:\kb_store')
+    ap.add_argument('--store', default=r'kb_store')
     ap.add_argument('--pdf-dir', default=r'$PAPER_LIB')
-    ap.add_argument('--md-dir', default=r'G:\Literature')
+    ap.add_argument('--md-dir', default=r'src')
     ap.add_argument('--model', default='qwen3-vl-plus')
     ap.add_argument('--prompt-ver', default='v3')
     ap.add_argument('--limit', type=int, default=0)

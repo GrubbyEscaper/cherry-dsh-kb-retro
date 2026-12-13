@@ -22,12 +22,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const STORE = process.env.FIG_STORE || 'G:\\kb_store';
-const PDF_DIR = process.env.FIG_PDF_DIR || 'E:\\文献';
-const MD_DIR = process.env.FIG_MD_DIR || 'G:\\Literature';
+const STORE = process.env.FIG_STORE || 'kb_store';
+const PDF_DIR = process.env.FIG_PDF_DIR || 'papers';
+const MD_DIR = process.env.FIG_MD_DIR || 'src';
 const MODEL = process.env.FIG_VLM_MODEL || 'qwen3-vl-plus';
 const PROMPT_VER = process.env.FIG_PROMPT_VER || 'v3';
-const UV = process.env.FIG_UV || 'C:\\Users\\Xu Zhiwei\\.cherrystudio\\bin\\uv.exe';
+const UV = process.env.FIG_UV || 'path\\$AUTHOR\\.cherrystudio\\bin\\uv.exe';
 const SCRIPT = path.join(__dirname, 'fig_pipeline.py');
 const STATE = path.join(STORE, 'figure_state.json');
 
@@ -36,8 +36,8 @@ const log = (...a) => process.stderr.write(a.join(' ') + '\n');
 function loadKey() {
   if (process.env.DASHSCOPE_API_KEY) return process.env.DASHSCOPE_API_KEY;
   const files = [
-    'G:\\CherryStudio AppData\\Data\\cherrystudio.sqlite',
-    'G:\\CherryStudio AppData\\Data\\cherrystudio.sqlite-wal'
+    'path\\Data\\cherrystudio.sqlite',
+    'path\\Data\\cherrystudio.sqlite-wal'
   ].filter((f) => fs.existsSync(f));
   let buf = Buffer.alloc(0);
   for (const f of files) {

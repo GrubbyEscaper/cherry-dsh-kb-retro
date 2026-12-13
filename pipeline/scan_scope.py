@@ -5,7 +5,7 @@
 import os, sys, json, hashlib
 
 PDF_DIR = r'$PAPER_LIB'
-STORE = r'G:\kb_store'
+STORE = r'kb_store'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scope_scan.csv')
 
 

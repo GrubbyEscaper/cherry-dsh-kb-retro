@@ -9,9 +9,9 @@ const path = require('node:path');
 const BASE = process.env.RAGFLOW_BASE_URL || 'http://localhost:9380';
 const KEY = (() => {
   if (process.env.RAGFLOW_API_KEY) return process.env.RAGFLOW_API_KEY;
-  try { return fs.readFileSync('G:\\kb_store\\.ragflow_key', 'utf8').trim(); } catch { return ''; }
+  try { return fs.readFileSync('kb_store\\.ragflow_key', 'utf8').trim(); } catch { return ''; }
 })();
-const STORE = 'G:\\kb_store';
+const STORE = 'kb_store';
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith('--' + k + '=')); return a ? a.split('=').slice(1).join('=') : d; };
 const TARGET = arg('target', 'main');
 const FROM = +arg('from', 0);

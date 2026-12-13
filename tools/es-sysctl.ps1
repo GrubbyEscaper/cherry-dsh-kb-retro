@@ -24,8 +24,8 @@ function Find-Docker {
     $cmd = Get-Command docker -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
     $candidates = @(
-        'C:\Program Files\Docker\Docker\resources\bin\docker.exe',
-        'D:\Docker\Docker\resources\bin\docker.exe'
+        'path\Docker\Docker\resources\bin\docker.exe',
+        'path\Docker\resources\bin\docker.exe'
     )
     foreach ($c in $candidates) { if (Test-Path -LiteralPath $c) { return $c } }
     throw ' 找不到 docker CLI（既不在 PATH，也不在常见安装路径）'
