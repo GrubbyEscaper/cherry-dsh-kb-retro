@@ -30,7 +30,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const API = 'https://api.github.com';
-const SKIP = new Set(['.git', 'node_modules', '.DS_Store', 'Thumbs.db']);
+// 也别把编译缓存/虚拟环境带上：py_compile 会在仓库里生成 __pycache__/*.pyc，
+// 上传过一次 21 个 .pyc 才发现（2026-12-12）。
+const SKIP = new Set(['.git', 'node_modules', '__pycache__', '.venv', '.pytest_cache', 'out', 'dist', '.DS_Store', 'Thumbs.db']);
 
 function parseArgs(argv) {
   const a = { dir: process.cwd(), name: null, owner: null, private: false, dryRun: false, force: false, desc: '' };

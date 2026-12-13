@@ -5,7 +5,14 @@ timeline*.md
 summary-*.md
 agent-*.md
 out/
+
+# 依赖与编译缓存（py_compile 会生成 __pycache__，别带上）
 node_modules/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+dist/
 
 # 密钥类：任何情况都不提交
 *.key
