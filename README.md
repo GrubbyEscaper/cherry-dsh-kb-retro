@@ -58,6 +58,9 @@ flowchart LR
     C --> E
 ```
 
+> 另外 7 条会话（学位论文、中期考核表、消费维权、安卓 App、助手 JSON 迁移、投递触发的会话、四库迁入 RAGFlow）见
+> [`docs/05-remaining-sessions.md`](docs/05-remaining-sessions.md)——**概要级口径**，含 11 个会话的一览表与 5 条横向发现。
+
 ## 3. 项目全景
 
 ```mermaid
@@ -335,6 +338,7 @@ token 权限：fine-grained 需要 `Contents: Read and write` + `Administration:
 │   ├── 02-agent-ai-butler.md          ← 主实施会话 1550be71
 │   ├── 03-agent-knowledge-curator.md  ← 验收/排障会话 c901f6e4
 │   ├── 04-lessons.md                  ← 跨项目可复用结论 + 环境硬约束
+│   ├── 05-remaining-sessions.md       ← 其余 7 条会话的概要级复盘（11 个会话一览）
 │   ├── agent/                         ← 「知识库管理员」的系统提示词与运行要求
 │   └── reports/                       ← 全量重跑报告、ragflow-mcp 流程笔记、2026-12-12 遗留清算
 ├── README.md                          ← 你正在读的总报告
