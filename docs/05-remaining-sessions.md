@@ -136,22 +136,11 @@
 - 跨会话投递要在消息里带**完整上下文**（谁发的、回执怎么回），否则接收方只能靠猜。
 - 第三方数据源要先探「免登录能查几次」，再规划查询顺序。
 
-## 8. `11-literature-ingest`：四库迁入 RAGFlow（本项目的前传）
+## 8. `11-literature-ingest`：四库迁入 RAGFlow（已深读，见 10 篇）
 
-**目标**：把 Cherry 现有的四个知识库上传并入库到 RAGFlow。
+这一段**已单独成篇**：[`10-literature-ingest.md`](10-literature-ingest.md)。
 
-**关键事实**
-- **4 个并行子代理全部 0 文件返回**，报错统一为 `Tool "pwsh" needs interactive approval, which a delegated subagent cannot request`（`ragflow_upload_file` / `ragflow_parse_documents` 同样）。
-- 主会话自己跑完：123/123 上传 → 触发解析（107 篇正文 + 16 篇 SM）→ 验收。
-- 发现 `kb_update_incremental` 的缺陷：**`dry_run` 会落盘 manifest** → 真实运行被判 `unchanged` → `indexed 0` 却仍发布 `docs:0` 快照。
-- 结束时留了「验收做完，但需要再重启一次」的尾巴。
-
-**踩坑**：`Access to SQLite files inside Cherry Studio user data is blocked.`（与 04 篇同一条硬边界）；两次 `the user rejected tool "pwsh"`（跨会话 turn 的 fail closed）。
-
-**可复用**
-- **不要用子代理做需要审批的批量活**：并行派 4 个不如主会话里串行跑一批。
-- `dry_run` 必须是纯只读——一旦它写状态，后面所有「是否变更」的判断都会错。
-
+要点速览：123 个结构化 `.md` 入库 → RAGFlow 终态 **122 篇 / 4530 chunks**（正文 106/3930，SM 16/600），账本 123 = done 122 + excluded 1；4 个并行子代理全部 0 文件返回；`dry_run` 落盘导致过空快照；Cherry 导出的 md 里图片 **0/123**（这是后来自建 `fig_pipeline.py` 的直接原因）。
 ## 9. 横向发现（比单条会话更值钱）
 
 | 发现 | 证据 | 影响 |
