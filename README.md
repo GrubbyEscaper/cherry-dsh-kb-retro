@@ -60,7 +60,8 @@ flowchart LR
 
 > 另外 7 条会话（学位论文、中期考核表、消费维权、安卓 App、助手 JSON 迁移、投递触发的会话、四库迁入 RAGFlow）见
 > [`docs/05-remaining-sessions.md`](docs/05-remaining-sessions.md)——**概要级口径**，含 11 个会话的一览表与 5 条横向发现。
-> 其中「四库迁入 RAGFlow」是本项目的前传，已**深读**成 [`docs/10-literature-ingest.md`](docs/10-literature-ingest.md)。
+> 其中两条已**深读**成独立篇：[`docs/10-literature-ingest.md`](docs/10-literature-ingest.md)（前传：四库迁入 RAGFlow）、
+> [`docs/08-android-app.md`](docs/08-android-app.md)（/spec 驱动的安卓 App）。
 
 ## 3. 项目全景
 
@@ -340,6 +341,7 @@ token 权限：fine-grained 需要 `Contents: Read and write` + `Administration:
 │   ├── 03-agent-knowledge-curator.md  ← 验收/排障会话 c901f6e4
 │   ├── 04-lessons.md                  ← 跨项目可复用结论 + 环境硬约束
 │   ├── 05-remaining-sessions.md       ← 其余 7 条会话的概要级复盘（11 个会话一览）
+│   ├── 08-android-app.md              ← 深读：/spec 驱动的安卓横屏大字滚动 App
 │   ├── 10-literature-ingest.md        ← 前传深读：四库迁入 RAGFlow（122 篇 / 4530 chunks）
 │   ├── agent/                         ← 「知识库管理员」的系统提示词与运行要求
 │   └── reports/                       ← 全量重跑报告、ragflow-mcp 流程笔记、2026-12-12 遗留清算
